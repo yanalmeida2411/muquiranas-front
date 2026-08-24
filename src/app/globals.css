@@ -2,26 +2,474 @@
 @tailwind components;
 @tailwind utilities;
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+@layer base {
+  /*
+   * PALETA — verde de dinheiro, na regra 60/30/10, em dois temas.
+   *
+   * 60% base    fundo de pagina e superficies amplas
+   * 30% apoio   estados ativos, marcadores, destaque moderado
+   * 10% acao    botao principal, CTA, icone de destaque
+   *
+   * O que sustenta os outros 60% do que se ve na tela e superficie neutra e
+   * texto grafite: card, texto, borda verde-acinzentada. Verde em tudo satura a
+   * leitura e some com a hierarquia — o acento so vale enquanto for raro.
+   *
+   * OS TOKENS SAO CANAIS "R G B", NAO HEXADECIMAL.
+   *
+   * O motivo e uma coisa so: `bg-danger/10`, `ring-accent/60`, `border-border/50`
+   * — o modificador de opacidade do Tailwind precisa injetar o alfa dentro do
+   * `rgb()`, e nao ha como fazer isso com `var(--x)` guardando "#C62828". Com o
+   * canal cru, `rgb(var(--danger) / 0.1)` funciona, e o mesmo utilitario segue
+   * valendo nos dois temas.
+   *
+   * Todo componente le TOKEN, nunca hex. Trocar a identidade e trocar este
+   * bloco (e o espelho em tailwind.config.ts), nao 130 arquivos.
+   */
 
-@media (prefers-color-scheme: dark) {
+  /* ============================================================
+     TEMA CLARO — o padrao do sistema
+     ============================================================ */
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    /* Base — 60% */
+    --background: 232 245 233; /* #E8F5E9 */
+    --surface: 255 255 255; /* #FFFFFF */
+    --surface-hover: 234 244 235; /* #EAF4EB */
+    --border: 211 228 213; /* #D3E4D5 */
+    /*
+     * Borda de CONTROLE (campo, seletor, caixa de marcacao).
+     *
+     * A borda de card pode ser leve — ela separa areas, e a superficie ja faz
+     * metade do trabalho. A borda de um campo e outra coisa: e o unico sinal de
+     * onde da para digitar, e a WCAG 1.4.11 pede 3:1 para isso. #D3E4D5 sobre
+     * branco da 1,33:1; este tom da 3,47:1 sobre o card, 3,08:1 sobre o fundo
+     * da pagina e 3,08:1 sobre a superficie de hover — passa nas tres.
+     */
+    --border-strong: 122 143 125; /* #7A8F7D */
+
+    /* Texto: grafite e cinza. Nao verde. */
+    --text-primary: 20 38 27; /* #14261B */
+    --text-secondary: 79 93 85; /* #4F5D55 */
+    /* 5,17:1 no card e 4,59:1 na superficie de hover — o menor dos tres ainda
+       passa em AA, o que importa porque este tom carrega texto de 10 e 11px. */
+    --text-muted: 100 112 104; /* #647068 */
+
+    /* Acao — 10% */
+    --accent: 27 94 32; /* #1B5E20 */
+    --accent-hover: 22 78 26; /* #164E1A */
+    --accent-subtle: 214 235 216; /* #D6EBD8 */
+    /*
+     * Tinta QUE VAI EM CIMA do accent preenchido.
+     *
+     * No claro e branco sobre verde escuro. No escuro a relacao se inverte
+     * (verde medio, tinta escura), e sem este token cada botao precisaria de um
+     * `dark:text-...` proprio. Ver o bloco do tema escuro.
+     */
+    --accent-fg: 255 255 255;
+
+    /* Apoio — 30% */
+    --secondary: 165 214 167; /* #A5D6A7 */
+    --secondary-strong: 102 187 106; /* #66BB6A */
+    --secondary-subtle: 232 245 233; /* #E8F5E9 */
+
+    /* Status — tons proprios para nao se confundirem com o acento */
+    /* Escurecido de #2E7D32 para passar 4,5:1 tambem SOBRE o proprio subtle,
+       que e onde ele mais aparece (badge "Ativo", "Concluida"). */
+    --success: 42 114 45; /* #2A722D */
+    --success-subtle: 220 240 221; /* #DCF0DD */
+    --success-fg: 255 255 255;
+    --warning: 149 87 0; /* #955700 */
+    --warning-subtle: 251 238 214; /* #FBEED6 */
+    --danger: 198 40 40; /* #C62828 */
+    --danger-subtle: 251 224 224; /* #FBE0E0 */
+    --info: 3 105 161; /* #0369A1 */
+    --info-subtle: 220 237 248; /* #DCEDF8 */
+
+    /* PDV — mesma familia, um passo mais fechado para separar do resto do app */
+    --pdv-bg: 227 240 229; /* #E3F0E5 */
+    --pdv-item: 255 255 255; /* #FFFFFF */
+    --pdv-item-hover: 241 248 242; /* #F1F8F2 */
+
+    /* Cromo do navegador: barra de rolagem e selecao de texto. */
+    --scrollbar-thumb: 194 220 197; /* #C2DCC5 */
+    --scrollbar-thumb-hover: 165 214 167; /* #A5D6A7 */
+    --selection: 165 214 167;
+
+    color-scheme: light;
+  }
+
+  /* ============================================================
+     TEMA ESCURO — nao e a inversao do claro
+     ============================================================
+
+     Inverter a paleta produziria um #1B5E20 quase invisivel sobre fundo preto e
+     um #E8F5E9 de luminancia 232 fazendo o papel de "escuro". Aqui cada papel
+     foi reescolhido:
+
+     - O FUNDO nao e preto puro nem cinza neutro: e um grafite com um sopro de
+       verde, o suficiente para o sistema continuar sendo o mesmo produto sem
+       que ninguem consiga apontar "esta esverdeado".
+     - O ACENTO sobe de #1B5E20 para #66BB6A. Verde escuro sobre fundo escuro
+       nao e acento, e camuflagem: o botao principal sumiria dentro do card. O
+       #66BB6A e um dos quatro hex da identidade, entao a marca nao muda — muda
+       qual passo dela carrega a acao. A tinta em cima dele fica ESCURA
+       (--accent-fg), o que da 9,1:1 e evita o verde-neon-com-texto-branco que
+       faz um sistema financeiro parecer um jogo.
+     - Os STATUS clareiam pelo mesmo motivo, e cada `subtle` vira uma sombra
+       tingida da propria cor em vez de um pastel.
+     - O texto nao e branco puro: #FFF sobre grafite vibra na leitura longa de
+       tabela, que e o que mais se faz aqui.
+  */
+  .dark {
+    --background: 14 19 17; /* #0E1311 */
+    --surface: 22 28 25; /* #161C19 */
+    --surface-hover: 30 38 34; /* #1E2622 */
+    --border: 37 48 41; /* #253029 */
+    /* 3,6:1 sobre o card — mesma regra 1.4.11 do tema claro. */
+    --border-strong: 102 120 108; /* #66786C */
+
+    --text-primary: 231 238 233; /* #E7EEE9 */
+    --text-secondary: 175 189 180; /* #AFBDB4 — 8,4:1 no card */
+    --text-muted: 139 154 145; /* #8B9A91 — 5,4:1 no card */
+
+    --accent: 102 187 106; /* #66BB6A — 7,5:1 no card */
+    --accent-hover: 123 201 126; /* #7BC97E */
+    --accent-subtle: 28 54 32; /* #1C3620 */
+    --accent-fg: 10 31 13; /* #0A1F0D — 9,1:1 sobre o accent */
+
+    --secondary: 47 107 54; /* #2F6B36 */
+    --secondary-strong: 78 158 86; /* #4E9E56 */
+    --secondary-subtle: 24 34 25; /* #182219 */
+
+    --success: 92 196 106; /* #5CC46A */
+    --success-subtle: 20 48 26; /* #14301A */
+    --success-fg: 6 33 11; /* #06210B */
+    --warning: 224 163 58; /* #E0A33A */
+    --warning-subtle: 51 38 13; /* #33260D */
+    --danger: 240 112 110; /* #F0706E */
+    --danger-subtle: 56 25 26; /* #38191A */
+    --info: 92 175 226; /* #5CAFE2 */
+    --info-subtle: 16 41 58; /* #10293A */
+
+    /* O PDV desce mais um passo, nao sobe: no escuro o que separa a tela de
+       venda do resto do app e ela ser MAIS funda, nao mais clara. */
+    --pdv-bg: 10 15 12; /* #0A0F0C */
+    --pdv-item: 22 28 25; /* #161C19 */
+    --pdv-item-hover: 30 38 34; /* #1E2622 */
+
+    --scrollbar-thumb: 46 59 51; /* #2E3B33 */
+    --scrollbar-thumb-hover: 62 79 68; /* #3E4F44 */
+    --selection: 102 187 106;
+
+    color-scheme: dark;
+  }
+
+  * {
+    @apply border-border;
+  }
+
+  html {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    @apply bg-background font-sans text-text-primary antialiased;
+    font-feature-settings:
+      "cv02" 1,
+      "cv03" 1,
+      "cv04" 1;
+  }
+
+  /* Valores monetarios e numericos sempre alinhados */
+  .tabular,
+  input[type="number"] {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Remove as setinhas dos inputs numericos — o PDV usa botoes proprios */
+  input[type="number"]::-webkit-outer-spin-button,
+  input[type="number"]::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+  input[type="number"] {
+    -moz-appearance: textfield;
+  }
+
+  ::selection {
+    background-color: rgb(var(--selection) / 0.55);
+  }
+
+  /*
+   * Seletor de data nativo.
+   * O icone do `input[type=date]` do Chrome e um bitmap escuro fixo — no tema
+   * escuro ele vira um borrao preto dentro do campo. Inverter e o unico jeito
+   * de resolver sem trocar o controle nativo por um datepicker proprio.
+   */
+  .dark input[type="date"]::-webkit-calendar-picker-indicator,
+  .dark input[type="time"]::-webkit-calendar-picker-indicator {
+    filter: invert(0.85);
+  }
+
+  /* Scrollbar discreta */
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    background-color: rgb(var(--scrollbar-thumb));
+    border-radius: 999px;
+    border: 3px solid transparent;
+    background-clip: content-box;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background-color: rgb(var(--scrollbar-thumb-hover));
+  }
+
+  /* Foco visivel e consistente em toda a aplicacao */
+  :focus-visible {
+    @apply outline-none ring-2 ring-accent/60 ring-offset-2 ring-offset-background;
   }
 }
 
-body {
-  color: var(--foreground);
-  background: var(--background);
-  font-family: Arial, Helvetica, sans-serif;
+@layer components {
+  .skeleton {
+    @apply relative overflow-hidden rounded bg-surface-hover;
+  }
+  .skeleton::after {
+    /*
+     * Em superficie clara o brilho e uma sombra passando, nao um claro; no
+     * escuro e o contrario. Uma faixa branca sobre o card escuro seria a unica
+     * coisa luminosa da tela enquanto os dados carregam.
+     */
+    @apply absolute inset-0 -translate-x-full animate-shimmer bg-gradient-to-r from-transparent via-black/[0.045] to-transparent dark:via-white/[0.06];
+    content: "";
+  }
 }
 
 @layer utilities {
-  .text-balance {
-    text-wrap: balance;
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
   }
 }
+
+/*
+ * O QUE SEGURA A IMPRESSAO — leia antes de mexer nas regras abaixo.
+ *
+ * Tanto o cupom quanto o relatorio sao mostrados numa PREVIA dentro de um
+ * dialogo, e o operador imprime dali. O dialogo, porem, e construido para caber
+ * na tela: `position: fixed`, `transform: translate(-50%, -50%)`,
+ * `max-height: 92vh` e um corpo com `overflow-y: auto`.
+ *
+ * Cada uma dessas quatro coisas estraga a impressao de um jeito diferente:
+ *
+ * - o `overflow` do corpo RECORTA o conteudo — so a primeira tela do relatorio
+ *   ia para o papel, e o resto sumia sem aviso;
+ * - o `max-height` limita a caixa a uma tela, entao nem ha o que paginar;
+ * - o `transform` cria um bloco de contencao, e o `position: absolute` da raiz
+ *   do relatorio passa a se posicionar dentro do dialogo em vez da folha;
+ * - a aplicacao escondida atras do dialogo continua OCUPANDO altura, porque
+ *   `visibility: hidden` esconde sem colapsar — dai as folhas em branco depois
+ *   do relatorio.
+ *
+ * Por isso a impressao desmonta o dialogo em vez de so esconder o resto. Nada
+ * disso vale na tela: sao regras exclusivas de `@media print`, e a previa
+ * continua sendo o dialogo rolavel de sempre.
+ */
+@media print {
+  /* A aplicacao inteira sai da folha — e some do fluxo, nao so da vista. */
+  [data-app-shell] {
+    display: none !important;
+  }
+
+  /* O veu escuro do dialogo viraria um retangulo cinza no papel. */
+  [data-dialog-overlay] {
+    display: none !important;
+  }
+
+  /* O dialogo deixa de ser uma caixa flutuante e vira conteudo de folha. */
+  [data-dialog-content] {
+    position: static !important;
+    transform: none !important;
+    inset: auto !important;
+    width: auto !important;
+    max-width: none !important;
+    max-height: none !important;
+    overflow: visible !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+  }
+
+  /* O corpo rolavel para de recortar e para de ter recuo proprio. */
+  [data-dialog-body] {
+    overflow: visible !important;
+    max-height: none !important;
+    padding: 0 !important;
+    background: transparent !important;
+  }
+}
+
+/*
+ * Impressao do cupom nao fiscal.
+ *
+ * A aplicacao inteira e escondida e so o cupom vai para o papel. O caminho
+ * alternativo — abrir uma janela nova com o HTML do cupom — esbarra em
+ * bloqueador de popup, e um PDV nao pode depender de o operador liberar popup
+ * no meio do movimento.
+ *
+ * A largura de 72mm e a area imprimivel util de uma bobina de 80mm; em 58mm o
+ * navegador reduz sozinho. Tudo vira preto no branco: impressora termica nao
+ * tem cor, e cinza claro sai apagado no papel.
+ *
+ * O tema da tela nao chega aqui de proposito: papel e sempre claro. Imprimir o
+ * tema escuro gastaria o toner inteiro num retangulo preto.
+ */
+@media print {
+  body * {
+    visibility: hidden;
+  }
+
+  [data-print-root],
+  [data-print-root] * {
+    visibility: visible;
+  }
+
+  [data-print-root] {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 72mm;
+    margin: 0;
+    padding: 0;
+    background: #fff;
+    color: #000;
+    font-family: "Courier New", ui-monospace, monospace;
+    font-size: 11px;
+    line-height: 1.35;
+  }
+
+  /* Nada de sombra, borda arredondada ou fundo: so gasta tinta e borra. */
+  [data-print-root] * {
+    background: transparent !important;
+    color: #000 !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+  }
+
+  [data-print-no-print] {
+    display: none !important;
+  }
+
+  @page {
+    size: 72mm auto;
+    margin: 3mm;
+  }
+}
+
+/*
+ * Relatorio A4 — o caminho de PDF do sistema.
+ *
+ * Mesmo mecanismo do cupom (esconder o app, revelar uma raiz), com geometria de
+ * folha em vez de bobina: quem "gera o PDF" e o proprio navegador, pelo
+ * "Salvar como PDF" do dialogo de impressao. Nao entra biblioteca nova no
+ * bundle para desenhar uma tabela que o HTML ja desenha.
+ *
+ * `[data-report-root]` e `[data-print-root]` sao excludentes: o cupom manda em
+ * 72mm, o relatorio em A4, e nunca ha os dois na mesma tela.
+ */
+@media print {
+  [data-report-root],
+  [data-report-root] * {
+    visibility: visible;
+  }
+
+  [data-report-root] {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    padding: 0;
+    background: #fff;
+    color: #000;
+    font-size: 10pt;
+    line-height: 1.4;
+    /*
+     * Sem isto o navegador descarta fundo e borda "de enfeite" ao imprimir, e o
+     * relatorio perde exatamente o que separa uma secao da outra: a regra do
+     * cabecalho, a moldura dos numeros do resumo e a linha entre as colunas da
+     * tabela. O documento vira uma parede de texto.
+     */
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  /* Cinza claro em papel sai apagado; tudo vira tinta preta sobre branco. */
+  [data-report-root] * {
+    box-shadow: none !important;
+  }
+
+  /* Blocos que nao podem ser partidos entre duas folhas. */
+  [data-report-break-avoid] {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  /* Cabecalho de secao nunca fica orfao no pe da folha. */
+  [data-report-root] h2 {
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+
+  [data-report-root] thead {
+    display: table-header-group;
+  }
+
+  /*
+   * A tabela larga rola na tela dentro de um container `overflow-x-auto`. No
+   * papel nao ha para onde rolar: o container precisa soltar o conteudo, senao
+   * as ultimas colunas sao simplesmente cortadas na margem direita.
+   */
+  [data-report-root] .overflow-x-auto,
+  [data-report-root] [data-report-scroll] {
+    overflow: visible !important;
+  }
+
+  /* Linha de tabela nao se parte no meio entre duas folhas. */
+  [data-report-root] tr {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  /*
+   * Orfa e viuva: uma linha solta de paragrafo no pe ou no topo da folha. Duas
+   * linhas e o minimo que ainda se le como paragrafo.
+   */
+  [data-report-root] p,
+  [data-report-root] li {
+    orphans: 2;
+    widows: 2;
+  }
+
+  [data-report-page-break] {
+    break-before: page;
+    page-break-before: always;
+  }
+}
+
+/*
+ * A geometria da folha (`@page`) nao aceita seletor, entao nao da para
+ * declarar A4 e 72mm ao mesmo tempo aqui. O padrao deste arquivo e a bobina,
+ * que e o que mais imprime num bar; o relatorio A4 injeta a sua propria regra
+ * `@page` quando esta montado — folha de estilo posterior vence no cascata.
+ * Ver components/reports/ReportPrintPage.tsx.
+ */
