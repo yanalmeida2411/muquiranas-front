@@ -438,30 +438,6 @@ dono do bar.
 
 ---
 
-## Contrato com o backend
-
-A referência viva da API é o **Swagger do backend** (`/swagger/index.html` no
-`muquiranas-back`), complementado pelo contrato escrito e seus deltas. Os tipos em
-`src/types/` espelham esses documentos; divergência encontrada se reporta, não se
-improvisa.
-
-Deltas escritos **pelo frontend** e versionados aqui — cada um especifica o que falta
-no backend, e cada tela correspondente já funciona sem ele:
-
-| Documento | Módulo | Estado sem o endpoint |
-|---|---|---|
-| [`CONTRACT-DELTA-FORNECEDORES.md`](CONTRACT-DELTA-FORNECEDORES.md) | Fornecedores | Modo derivado: histórico montado a partir de produtos e entradas de estoque |
-| [`CONTRACT-DELTA-CAIXA.md`](CONTRACT-DELTA-CAIXA.md) | Caixa por forma de pagamento | O que o backend não separa aparece como `—`, com aviso na tela — nunca como `R$ 0,00` |
-| [`CONTRACT-DELTA-METAS.md`](CONTRACT-DELTA-METAS.md) | Gestão de metas | Resultado calculado a partir de dados reais; falta só persistir nome, responsável e encerramento manual |
-| [`CONTRACT-DELTA-PERMISSOES.md`](CONTRACT-DELTA-PERMISSOES.md) | Permissões individuais | Usuário mantém o acesso do cargo e o admin é avisado, em vez de um "salvo" que não foi aplicado |
-| [`CONTRACT-DELTA-CARGOS.md`](CONTRACT-DELTA-CARGOS.md) | Cinco cargos, migração e integridade do fornecedor | Cargo desconhecido não recebe permissão nenhuma — a tela avisa em vez de liberar por engano |
-
-Os módulos de comandas, caixa, fidelidade, analytics e cupom nasceram do mesmo
-processo: delta escrito pelo front, implementado pelo backend, integrado sem
-divergência.
-
----
-
 ## Testes
 
 ```bash
